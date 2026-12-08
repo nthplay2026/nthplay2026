@@ -20,7 +20,11 @@ export function pushSender(cfg: { publicKey: string; privateKey: string; subject
       const gone: string[] = [];
       for (const s of item.subscriptions) {
         try {
-          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400 });
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, {
+            TTL: 86400,
+            // High urgency: phones deliver it right away, even asleep in battery saver (locked screen).
+            urgency: 'high',
+          });
           sent++;
         } catch (e) {
           const code = (e as { statusCode?: number }).statusCode;

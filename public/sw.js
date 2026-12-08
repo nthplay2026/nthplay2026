@@ -2,7 +2,7 @@
 // the app shell available on flaky connections. Booking data is NEVER cached:
 // requests to Supabase (another origin) are not touched, so availability is
 // always live.
-const VERSION = 'nthplay-v2';
+const VERSION = 'nthplay-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -50,15 +50,21 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
-// Push notifications: show them, and open the related page when tapped.
+// Push notifications: shown as a banner when the phone is unlocked and on the lock
+// screen when it's locked, with the message text as the preview. Every new alert
+// vibrates and alerts again (renotify), even if an older one is still showing.
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: "Nth Play", body: event.data ? event.data.text() : '' }; }
   event.waitUntil(self.registration.showNotification(data.title || "Nth Play", {
     body: data.body || '',
     icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
-    tag: data.tag,
+    badge: '/icons/badge-96.png',          // white silhouette for the Android status bar
+    tag: data.tag || `nthplay-${Date.now()}`,
+    renotify: true,
+    silent: false,
+    vibrate: [200, 100, 200],
+    timestamp: Date.now(),
     data: { link: data.link || '/' },
   }));
 });
